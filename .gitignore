@@ -7,11 +7,15 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Node
 node_modules
 dist
 dist-ssr
 *.local
+
+# Java build output
 target/
+dependency-reduced-pom.xml
 
 # Environment files
 .env
@@ -21,12 +25,45 @@ target/
 # Credentials and security artifacts
 **/serviceAccountKey.json
 firebase-debug.log
+serviceAccountKey.json
 
-# Python microservice artifacts
+# Firebase cache (keep .firebaserc for project config)
+.firebase/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# Python artifacts
 **/__pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.pdb
 
-# Editor directories and files
+# Trained model artifacts (large binary files)
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.pb
+*.onnx
+*.pt
+*.pth
+*.model
+*.bin
+saved_model/
+checkpoints/
+
+# pytest / test caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor directories
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -37,5 +74,6 @@ firebase-debug.log
 *.sln
 *.sw?
 
-# Explicit secret key file (keep narrow; do not ignore all JSON files)
-serviceAccountKey.json
+# Tool-specific
+.qodo/
+metadata.json
