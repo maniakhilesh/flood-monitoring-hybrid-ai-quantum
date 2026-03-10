@@ -1,0 +1,5 @@
+{
+  "name": "Smart Flood Monitoring and Alert System",
+  "description": "A command-center style dashboard for real-time flood monitoring, featuring a dynamic circular gauge, status alerts, predictive analytics, and a geo-map view placeholder. This SPA simulates a live data stream for a proof-of-concept demonstration.",
+  "requestFramePermissions": []
+}

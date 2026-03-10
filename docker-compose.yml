@@ -1,0 +1,69 @@
+networks:
+  flood-net:
+    driver: bridge
+
+services:
+
+  # ── Classical ML microservice ────────────────────────────────────────────────
+  classical-ml:
+    build:
+      context: ./ml-service
+    container_name: classical-ml
+    ports:
+      - "8000:8000"
+    networks:
+      - flood-net
+    healthcheck:
+      # curl is not available in python:3.11-slim — use the stdlib urllib instead.
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Quantum risk microservice ────────────────────────────────────────────────
+  quantum-service:
+    build:
+      context: ./quantum-service
+    container_name: quantum-service
+    ports:
+      - "8001:8001"
+    networks:
+      - flood-net
+    healthcheck:
+      # qiskit-aer takes ~20-40s to import on first load — give it 60s before
+      # the first health probe counts against the retry budget.
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Java backend (sensor + risk orchestrator + metrics endpoint) ─────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: flood-backend
+    ports:
+      - "8080:8080"
+    networks:
+      - flood-net
+    depends_on:
+      classical-ml:
+        condition: service_healthy
+      quantum-service:
+        condition: service_healthy
+    environment:
+      # Service discovery via Docker internal DNS (container names).
+      ML_SERVICE_URL: http://classical-ml:8000
+      QUANTUM_SERVICE_URL: http://quantum-service:8001
+      # Firebase credentials — supply via a .env file or CI secrets (never hardcode).
+      # The `:-` default allows the backend to start (in degraded mode) without Firebase.
+      FIREBASE_DATABASE_URL: ${FIREBASE_DATABASE_URL:-}
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
+    restart: unless-stopped
