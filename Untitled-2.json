@@ -1,0 +1,25 @@
+{
+  "sensors": {
+    "S001": {
+      "latest": {
+        "level_m": 1.2,
+        "status": "WARNING",
+        "floodProbability": 0.58,
+        "predictedLevel": 1.7,
+        "hybridRiskScore": 0.63,
+        "quantumAmplification": 0.12,
+        "classicalRiskScore": 0.54,
+        "quantumRiskScore": 0.71,
+        "rollingAverage": 0.92,
+        "rateOfChange": 0.44,
+        "drift": 0.37,
+        "driftAlert": true,
+        "classicalLatencyMs": 16,
+        "quantumLatencyMs": 24,
+        "classicalWeightUsed": 0.6,
+        "quantumWeightUsed": 0.4,
+        "timestamp": 1773496938389
+      }
+    }
+  }
+}
